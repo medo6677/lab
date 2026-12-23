@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef } from 'react'
-import { DoubleSide, MathUtils, Plane, Quaternion, Vector3 } from 'three'
+import { BackSide, DoubleSide, MathUtils, Plane, Quaternion, Vector3 } from 'three'
 import type { Group, Mesh } from 'three'
 import { useFrame, useThree } from '@react-three/fiber'
 import type { ThreeEvent } from '@react-three/fiber'
@@ -40,15 +40,14 @@ function isPointerCapture(value: unknown): value is PointerCapture {
 interface DragGesture {
   pointerId: number
   mode: 'pending' | 'drag'
-  startX: number
-  startY: number
+  startRayDirection: Vector3
   grabX: number
   grabZ: number
   capture: PointerCapture
 }
 
 const BEAKER_LINES = ['الكأس'] as const
-const TAP_THRESHOLD = 8
+const RAY_DRAG_THRESHOLD = 0.012
 
 const planeNormal = new Vector3(0, 1, 0)
 const planePoint = new Vector3(0, BENCH_TOP_Y, 0)
@@ -225,8 +224,7 @@ export function Beaker({ position }: BeakerProps) {
     gestureRef.current = {
       pointerId: event.pointerId,
       mode: 'pending',
-      startX: event.clientX,
-      startY: event.clientY,
+      startRayDirection: event.ray.direction.clone(),
       grabX,
       grabZ,
       capture: event.target,
@@ -238,8 +236,7 @@ export function Beaker({ position }: BeakerProps) {
     if (gesture === null || gesture.pointerId !== event.pointerId) return
 
     if (gesture.mode === 'pending') {
-      const moved = Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY)
-      if (moved <= TAP_THRESHOLD) return
+      if (gesture.startRayDirection.angleTo(event.ray.direction) <= RAY_DRAG_THRESHOLD) return
       gesture.mode = 'drag'
       draggingRef.current = true
       setBeakerDragging(true)
@@ -275,8 +272,8 @@ export function Beaker({ position }: BeakerProps) {
     event.stopPropagation()
     gesture.capture.releasePointerCapture(event.pointerId)
 
-    const moved = Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY)
-    const isDragGesture = gesture.mode === 'drag' || moved > TAP_THRESHOLD
+    const rayMoved = gesture.startRayDirection.angleTo(event.ray.direction) > RAY_DRAG_THRESHOLD
+    const isDragGesture = gesture.mode === 'drag' || rayMoved
     setHoveringBurner(false)
 
     if (!isDragGesture) return
@@ -292,7 +289,6 @@ export function Beaker({ position }: BeakerProps) {
   }
 
   const highlighted = hovering || selected !== null
-  const glassColor = hovering ? '#bbf7d0' : highlighted ? '#fef3c7' : '#e2e8f0'
   const glassEmissive = hovering ? '#22c55e' : highlighted ? '#f59e0b' : '#000000'
   const glassEmissiveIntensity = hovering ? 0.35 : highlighted ? 0.22 : 0
 
@@ -305,20 +301,38 @@ export function Beaker({ position }: BeakerProps) {
       <mesh position={[0, 0.072, 0]} renderOrder={3}>
         <cylinderGeometry args={[0.066, 0.056, 0.144, 36, 1, true]} />
         <meshPhysicalMaterial
-          color={glassColor}
+          color="#e6f6ff"
           transparent
-          opacity={0.22}
-          roughness={0.04}
-          metalness={0.02}
+          opacity={0.14}
+          roughness={0.025}
+          metalness={0}
           ior={1.47}
-          reflectivity={0.95}
+          reflectivity={0.92}
           clearcoat={1}
-          clearcoatRoughness={0.04}
-          envMapIntensity={1.65}
+          clearcoatRoughness={0.025}
+          envMapIntensity={2.1}
           side={DoubleSide}
           depthWrite={false}
           emissive={glassEmissive}
           emissiveIntensity={glassEmissiveIntensity}
+        />
+      </mesh>
+
+      {/* Inner wall gives the glass a visible edge thickness while keeping the AR camera visible. */}
+      <mesh position={[0, 0.072, 0]} renderOrder={3}>
+        <cylinderGeometry args={[0.062, 0.052, 0.134, 36, 1, true]} />
+        <meshPhysicalMaterial
+          color="#d7f0ff"
+          transparent
+          opacity={0.1}
+          roughness={0.03}
+          metalness={0}
+          ior={1.47}
+          clearcoat={1}
+          clearcoatRoughness={0.03}
+          envMapIntensity={1.8}
+          side={BackSide}
+          depthWrite={false}
         />
       </mesh>
 
@@ -335,15 +349,15 @@ export function Beaker({ position }: BeakerProps) {
 
       {/* Flared glass pouring rim */}
       <mesh position={[0, 0.144, 0]} rotation={[Math.PI / 2, 0, 0]} renderOrder={3}>
-        <torusGeometry args={[0.066, 0.0028, 12, 36]} />
+        <torusGeometry args={[0.066, 0.0035, 12, 40]} />
         <meshPhysicalMaterial
-          color={glassColor}
+          color="#e7f7ff"
           transparent
-          opacity={0.45}
-          roughness={0.04}
+          opacity={0.52}
+          roughness={0.025}
           clearcoat={1}
           ior={1.47}
-          envMapIntensity={1.6}
+          envMapIntensity={2.1}
           depthWrite={false}
         />
       </mesh>
@@ -352,13 +366,13 @@ export function Beaker({ position }: BeakerProps) {
       <mesh position={[0, 0.005, 0]} receiveShadow renderOrder={3}>
         <cylinderGeometry args={[0.056, 0.056, 0.01, 36]} />
         <meshPhysicalMaterial
-          color={glassColor}
+          color="#dff4ff"
           transparent
-          opacity={0.38}
-          roughness={0.06}
+          opacity={0.24}
+          roughness={0.035}
           clearcoat={1}
           ior={1.47}
-          envMapIntensity={1.4}
+          envMapIntensity={1.9}
           depthWrite={false}
         />
       </mesh>

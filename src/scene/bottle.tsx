@@ -41,14 +41,13 @@ function isPointerCapture(value: unknown): value is PointerCapture {
 interface Gesture {
   pointerId: number
   mode: 'pending' | 'drag'
-  startX: number
-  startY: number
+  startRayDirection: Vector3
   grabX: number
   grabZ: number
   capture: PointerCapture
 }
 
-const TAP_THRESHOLD = 8
+const RAY_DRAG_THRESHOLD = 0.012
 const AMBER_BOTTLES = new Set(['agno3', 'fecl3', 'pbno32', 'ki'])
 const SOLID_BOTTLES = new Set(['zn', 'caco3', 'cuso4_5h2o', 'nahco3'])
 
@@ -151,8 +150,7 @@ export function Bottle({ id, labelLines, formula, color, position }: BottleProps
     gestureRef.current = {
       pointerId: event.pointerId,
       mode: 'pending',
-      startX: event.clientX,
-      startY: event.clientY,
+      startRayDirection: event.ray.direction.clone(),
       grabX,
       grabZ,
       capture: event.target,
@@ -164,8 +162,7 @@ export function Bottle({ id, labelLines, formula, color, position }: BottleProps
     if (gesture === null || gesture.pointerId !== event.pointerId) return
 
     if (gesture.mode === 'pending') {
-      const moved = Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY)
-      if (moved <= TAP_THRESHOLD) return
+      if (gesture.startRayDirection.angleTo(event.ray.direction) <= RAY_DRAG_THRESHOLD) return
       gesture.mode = 'drag'
       startDrag(id)
     }
@@ -197,8 +194,8 @@ export function Bottle({ id, labelLines, formula, color, position }: BottleProps
     event.stopPropagation()
     gesture.capture.releasePointerCapture(event.pointerId)
 
-    const moved = Math.hypot(event.clientX - gesture.startX, event.clientY - gesture.startY)
-    const isDragGesture = gesture.mode === 'drag' || moved > TAP_THRESHOLD
+    const rayMoved = gesture.startRayDirection.angleTo(event.ray.direction) > RAY_DRAG_THRESHOLD
+    const isDragGesture = gesture.mode === 'drag' || rayMoved
 
     if (!isDragGesture) {
       const current = useLabStore.getState().selected
@@ -247,18 +244,18 @@ export function Bottle({ id, labelLines, formula, color, position }: BottleProps
 
       {/* Glass bottle body */}
       <mesh position={[0, 0.068, 0]} castShadow receiveShadow>
-        <cylinderGeometry args={[0.042, 0.044, 0.136, 24]} />
+        <cylinderGeometry args={[0.042, 0.044, 0.136, 32, 1, true]} />
         <meshPhysicalMaterial
           color={glassTint}
           transparent
-          opacity={isAmber ? 0.56 : 0.28}
-          roughness={0.06}
-          metalness={0.04}
+          opacity={isAmber ? 0.48 : 0.2}
+          roughness={0.035}
+          metalness={0}
           ior={1.48}
           reflectivity={0.92}
           clearcoat={1}
-          clearcoatRoughness={0.05}
-          envMapIntensity={1.5}
+          clearcoatRoughness={0.025}
+          envMapIntensity={1.9}
           depthWrite={false}
           emissive={highlighted ? '#16a34a' : '#000000'}
           emissiveIntensity={highlighted ? 0.35 : 0}
