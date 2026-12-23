@@ -334,6 +334,6 @@ export function LabHUD({ inAR, arSupported, arError, onEnterAR, onExitAR }: LabH
 export function enterARSession(setError: (msg: string | null) => void): void {
   setError(null)
   void xrStore.enterAR().catch(() => {
-    setError('مقدرناش نبدأ جلسة الواقع المعزز — اتأكد إنك فاتح الموقع من كروم على أندرويد')
+    setError('مقدرناش نبدأ الواقع المعزز. لو ظهر تنبيه عن طبقة عائمة، اقفل فقاعات التطبيقات أو أي نافذة فوق Chrome وجرب تاني. اتأكد كمان إن إذن الكاميرا مسموح للموقع.')
   })
 }

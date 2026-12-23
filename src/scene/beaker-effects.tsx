@@ -292,9 +292,11 @@ function Bubbles() {
       }
 
       const progress = (pseudoRandom(i, 2) + time * active.rate) % 1
-      const angle = pseudoRandom(i, 3) * Math.PI * 2
-      const radius = 0.012 + pseudoRandom(i, 4) * 0.032
-      const wobble = Math.sin(time * 6 + i) * 0.004
+      const baseAngle = pseudoRandom(i, 3) * Math.PI * 2
+      const angle = baseAngle + time * (0.28 + pseudoRandom(i, 6) * 0.22)
+      const radius = 0.01 + pseudoRandom(i, 4) * 0.031 + progress * 0.004
+      const wobble = Math.sin(time * 5.2 + i * 1.7) * 0.0035
+      const depthWobble = Math.cos(time * 4.1 + i * 1.3) * 0.0025
       const riseIn = Math.sin(Math.min(1, progress * 5) * Math.PI * 0.5)
       const surfaceFade = progress > 0.88 ? (1 - progress) / 0.12 : 1
       const size =
@@ -306,8 +308,8 @@ function Bubbles() {
 
       mesh.position.set(
         Math.cos(angle) * radius + wobble,
-        0.014 + progress * 0.088,
-        Math.sin(angle) * radius,
+        0.014 + progress * 0.088 + Math.sin(time * 3 + i) * 0.0015,
+        Math.sin(angle) * radius + depthWobble,
       )
       mesh.scale.setScalar(Math.max(0.0001, size))
       mesh.visible = true
@@ -392,15 +394,15 @@ function Foam() {
         continue
       }
 
-      const angle = pseudoRandom(i, 11) * Math.PI * 2
-      const radius = 0.007 + pseudoRandom(i, 12) * 0.037
+      const angle = pseudoRandom(i, 11) * Math.PI * 2 + timeRef.current * 0.12
+      const radius = 0.007 + pseudoRandom(i, 12) * 0.037 + Math.sin(timeRef.current * 2 + i) * 0.0015
       const tier = thick && i % 3 === 0 ? 1 : 0
       const size =
         baseSize *
         (0.65 + pseudoRandom(i, 13) * 0.55) *
         envelope *
         (1 + 0.1 * Math.sin(timeRef.current * 7 + i))
-      const wobble = Math.sin(timeRef.current * 4 + i * 1.7) * 0.002
+      const wobble = Math.sin(timeRef.current * 3.2 + i * 1.7) * 0.0025
 
       mesh.position.set(
         Math.cos(angle) * radius,
