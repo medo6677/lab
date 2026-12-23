@@ -1,0 +1,13 @@
+[
+  { "id": 1, "equation": "\\ce{HCl + NaOH -> NaCl + H2O}", "arabic": "تفاعل تحييد طارد للحرارة بين حمض الهيدروكلوريك وهيدروكسيد الصوديوم.", "reactants": ["hcl", "naoh"], "products": ["nacl", "h2o"], "exothermic": true, "effect": "الصبغة تبدو عديمة اللون (تحييد)" },
+  { "id": 2, "equation": "\\ce{AgNO3 + NaCl -> AgCl(s) + NaNO3}", "arabic": "يتكون راسب أبيض من كلوريد الفضة مع ترسيب فوري.", "reactants": ["agno3", "nacl"], "products": ["agcl", "nano3"], "effect": "راسب أبيض" },
+  { "id": 3, "equation": "\\ce{Zn + 2HCl -> ZnCl2 + H2(g)}", "arabic": "يتفاعل الزنك مع حمض الهيدروكلوريك ليتكون كلوريد الزنك ويصاعد غاز الهيدروجين.", "reactants": ["zn", "hcl"], "products": ["zncl2", "h2"], "effect": "فقاعات غاز" },
+  { "id": 4, "equation": "\\ce{CuSO4 + 2NaOH -> Cu(OH)2(s) + Na2SO4}", "arabic": "يتكون راسب أزرق من هيدروكسيد النحاس الثنائي.", "reactants": ["cuso4", "naoh"], "products": ["cuoh2", "na2so4"], "effect": "راسب أزرق" },
+  { "id": 5, "equation": "\\ce{Cu(OH)2 ->[heat] CuO + H2O}", "arabic": "بتسخين هيدروكسيد النحاس الثنائي يتحول إلى أكسيد النحاس الأسود.", "reactants": ["cuoh2"], "products": ["cuo", "h2o"], "heatRequired": true, "effect": "يتحول إلى أسود" },
+  { "id": 6, "equation": "\\ce{CaCO3 + 2HCl -> CaCl2 + H2O + CO2(g)}", "arabic": "يتفاعل كربونات الكالسيوم مع حمض الهيدروكلوريك ليتكون كلوريد الكالسيوم ويصعد غاز ثاني أكسيد الكربون.", "reactants": ["caco3", "hcl"], "products": ["cacl2", "h2o", "co2"], "effect": "فقاعات غاز" },
+  { "id": 7, "equation": "\\ce{Pb(NO3)2 + 2KI -> PbI2(s) + 2KNO3}", "arabic": "يتكون راسب أصفر من يوديد الرصاص، وهو سام.", "reactants": ["pbno32", "ki"], "products": ["pbi2", "kno3"], "toxic": true, "effect": "راسب أصفر" },
+  { "id": 8, "equation": "\\ce{BaCl2 + Na2SO4 -> BaSO4(s) + 2NaCl}", "arabic": "يتكون راسب أبيض من كبريتات الباريوم، وهو سام.", "reactants": ["bacl2", "na2so4"], "products": ["baso4", "nacl"], "toxic": true, "effect": "راسب أبيض" },
+  { "id": 9, "equation": "\\ce{FeCl3 + 3NaOH -> Fe(OH)3(s) + 3NaCl}", "arabic": "يتكون راسب بني مائل للحمرة من هيدروكسيد الحديد الثالث.", "reactants": ["fecl3", "naoh"], "products": ["feoh3", "nacl"], "effect": "راسب بني مائل للحمرة" },
+  { "id": 10, "equation": "\\ce{NaHCO3 + HCl -> NaCl + H2O + CO2(g)}", "arabic": "يتفاعل بيكربونات الصوديوم مع حمض الهيدروكلوريك ليتكون كلوريد الصوديوم ويصعد غاز ثاني أكسيد الكربون.", "reactants": ["nahco3", "hcl"], "products": ["nacl", "h2o", "co2"], "effect": "فقاعات غاز" },
+  { "id": 11, "equation": "\\ce{CuSO4.5H2O ->[heat] CuSO4 + 5H2O}", "arabic": "بتسخين كبريتات النحاس الثنائي الخماسية المائية يفقد الماء ويتحول اللون من الأزرق إلى الأبيض.", "reactants": ["cuso4_5h2o"], "products": ["cuso4_anhydrous", "h2o"], "heatRequired": true, "effect": "المادة الصلبة الزرقاء تتحول إلى بيضاء" }
+]
